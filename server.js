@@ -19,7 +19,7 @@ app.get('/', (req, res) => {
   res.json({ hello: "world" });
 });
 
-// Cada participante agora carrega seu personagem_id junto
+
 function gerarRounds(participantes, round = 1) {
   if (participantes.length <= 1) return [];
 
@@ -75,14 +75,15 @@ const participanteDTO = z.object({
   nome: z.string().min(2).max(200),
 });
 
-// DTO para gerar bracket — lista de { participante_id, personagem_id }
+
 const gerarBracketDTO = z.object({
   participantes: z.array(
     z.object({
-      id:           z.number().int().positive(),
+      id: z.number().int().positive(),
       personagem_id: z.number().int().positive(),
     })
   ).min(2),
+  vencedor_id: z.number().int()
 });
 
 app.get('/torneios', async (req, res) => {
@@ -109,16 +110,18 @@ app.post('/torneios/:id/gerar-bracket',
         return res.status(404).json({ message: 'Torneio não encontrado.' });
       }
 
-      const { participantes } = req.body; // [{ id, personagem_id }, ...]
+      const { participantes } = req.body; 
 
-      // Valida que todos os participantes existem
-      const ids = participantes.map(p => p.id);
+      
+      const ids = participantes.map(p => Number(p.id));
       const encontrados = await prisma.participantes.findMany({ where: { id: { in: ids } } });
+      const encontrados2 = await prisma.participantes.findMany();
+      console.log(encontrados2);
       if (encontrados.length !== participantes.length) {
         return res.status(400).json({ message: 'Um ou mais participantes não encontrados.' });
       }
 
-      // Valida que todos os personagens existem
+
       const personagemIds = participantes.map(p => p.personagem_id);
       const personagens = await prisma.personagens.findMany({ where: { id: { in: personagemIds } } });
       if (personagens.length !== new Set(personagemIds).size) {
@@ -134,7 +137,7 @@ app.post('/torneios/:id/gerar-bracket',
           participante2_id: r.participante2_id,
           personagem1_id:   r.personagem1_id,
           personagem2_id:   r.personagem2_id,
-          vencedor_id:      null,
+          vencedor_id:      r.vencedor_id ?? null,
           torneio_id,
         })),
       });
@@ -164,4 +167,124 @@ app.use((error, req, res, next) => {
 
 app.listen(PORT, () =>
   console.log(`Server Online\nServer listening on port http://localhost:${PORT}`)
+);
+
+
+app.get('/api/tournament/matches', async (req, res) => {
+  try {
+    const matches = await prisma.rounds_Torneio.findMany({
+      orderBy: { round: 'asc' },
+      include: {
+        participante1: true,
+        participante2: true,
+        personagem1: true,
+        personagem2: true,
+      },
+    });
+
+    const faseMap = {
+      1: "Quartas de Final",
+      2: "Semifinal",
+      3: "Final",
+    };
+
+    const formatted = matches.map(match => ({
+      id: match.id,
+      fase: faseMap[match.round] || `Round ${match.round}`,
+
+      jogador1: {
+        id: match.participante1?.id,
+        nickname: match.participante1?.nome,
+        personagem: match.personagem1?.nome,
+      },
+
+      jogador2: {
+        id: match.participante2?.id,
+        nickname: match.participante2?.nome,
+        personagem: match.personagem2?.nome,
+      },
+
+      vencedor: match.vencedor_id
+        ? (match.vencedor_id === match.participante1_id
+            ? match.participante1?.nome
+            : match.participante2?.nome)
+        : null,
+
+      status: match.vencedor_id ? "concluido" : "pendente",
+    }));
+
+    res.status(200).json(formatted);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Erro ao buscar confrontos" });
+  }
+});
+
+app.post('/participantes',
+  withErrorHandler(
+    withValidation(participanteDTO)(async (req, res) => {
+      const participante = await prisma.participantes.create({
+        data: req.body
+      });
+
+      res.status(201).json(participante);
+    })
+  )
+);
+
+app.post('/personagens',
+  withErrorHandler(
+    withValidation(participanteDTO)(async (req, res) => {
+      const personagem = await prisma.personagens.create({
+        data: req.body
+      });
+
+      res.status(201).json(personagem);
+    })
+  )
+);
+
+const atualizarVencedorDTO = z.object({
+  vencedor_id: z.number().int().positive(),
+});
+
+app.patch('/rounds/:id/vencedor',
+  withErrorHandler(
+    withValidation(atualizarVencedorDTO)(async (req, res) => {
+      const round_id = parseInt(req.params.id);
+      const { vencedor_id } = req.body;
+
+      const round = await prisma.rounds_Torneio.findUnique({
+        where: { id: round_id }
+      });
+
+      if (!round) {
+        return res.status(404).json({ message: 'Round não encontrado.' });
+      }
+
+      const participante = await prisma.participantes.findUnique({
+        where: { id: vencedor_id }
+      });
+
+      if (!participante) {
+        return res.status(400).json({ message: 'Participante não encontrado.' });
+      }
+
+      if (
+        vencedor_id !== round.participante1_id &&
+        vencedor_id !== round.participante2_id
+      ) {
+        return res.status(400).json({
+          message: 'O vencedor deve ser um dos participantes do round.'
+        });
+      }
+
+      const atualizado = await prisma.rounds_Torneio.update({
+        where: { id: round_id },
+        data: { vencedor_id }
+      });
+
+      res.status(200).json(atualizado);
+    })
+  )
 );

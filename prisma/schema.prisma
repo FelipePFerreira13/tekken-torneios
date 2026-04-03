@@ -40,8 +40,8 @@ model Rounds_Torneio {
   participante1_id Int
   participante2    Participantes @relation(fields: [participante2_id], references: [id], name: "player2")
   participante2_id Int
-  vencedor         Participantes @relation(fields: [vencedor_id], references: [id], name: "vencedor")
-  vencedor_id      Int
+  vencedor         Participantes? @relation(fields: [vencedor_id], references: [id], name: "vencedor")
+  vencedor_id      Int?
   personagem2      Personagens   @relation(fields: [personagem1_id], references: [id], name: "personagem2")
   personagem1_id   Int
   personagem1      Personagens   @relation(fields: [personagem2_id], references: [id], name: "personagem1")
