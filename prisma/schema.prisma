@@ -10,7 +10,7 @@ generator client{
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgres"
 }
 
 model Torneios {
@@ -25,8 +25,8 @@ model Torneios {
 model Personagens{
   id Int @id @default(autoincrement())
   nome String
-  personagem1 Rounds_Torneio[] @relation("personagem1")
-  personagem2 Rounds_Torneio[] @relation("personagem2")
+  personagem1 Rounds_Torneio[] @relation(name: "personagem1")
+  personagem2 Rounds_Torneio[] @relation(name: "personagem2")
 
 
 
@@ -42,9 +42,9 @@ model Rounds_Torneio {
   participante2_id Int
   vencedor         Participantes @relation(fields: [vencedor_id], references: [id], name: "vencedor")
   vencedor_id      Int
-  personagem1      Personagens   @relation(fields: [id], references: [id], name: "personagem1")
+  personagem2      Personagens   @relation(fields: [personagem1_id], references: [id], name: "personagem2")
   personagem1_id   Int
-  personagem2      Personagens   @relation(fields: [id], references: [id], name: "personagem2")
+  personagem1      Personagens   @relation(fields: [personagem2_id], references: [id], name: "personagem1")
   personagem2_id   Int
   torneio          Torneios      @relation(fields: [torneio_id], references: [id])
   torneio_id       Int
