@@ -1,0 +1,59 @@
+
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client{
+  provider = "prisma-client-js"
+  output = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Torneios {
+  id Int @id @default(autoincrement())
+  titulo String
+  data_inicio DateTime
+  data_final DateTime
+  premio Decimal
+  jogadores Rounds_Torneio[]
+}
+
+model Personagens{
+  id Int @id @default(autoincrement())
+  nome String
+  personagem1 Rounds_Torneio[] @relation("personagem1")
+  personagem2 Rounds_Torneio[] @relation("personagem2")
+
+
+
+}
+
+
+model Rounds_Torneio {
+  id               Int           @id @default(autoincrement())
+  round            Int
+  participante1    Participantes @relation(fields: [participante1_id], references: [id], name: "player1")
+  participante1_id Int
+  participante2    Participantes @relation(fields: [participante2_id], references: [id], name: "player2")
+  participante2_id Int
+  vencedor         Participantes @relation(fields: [vencedor_id], references: [id], name: "vencedor")
+  vencedor_id      Int
+  personagem1      Personagens   @relation(fields: [id], references: [id], name: "personagem1")
+  personagem1_id   Int
+  personagem2      Personagens   @relation(fields: [id], references: [id], name: "personagem2")
+  personagem2_id   Int
+  torneio          Torneios      @relation(fields: [torneio_id], references: [id])
+  torneio_id       Int
+}
+
+model Participantes {
+  id       Int              @id @default(autoincrement())
+  nome     String
+  rounds1  Rounds_Torneio[] @relation("player1")
+  rounds2  Rounds_Torneio[] @relation("player2")
+  vitorias Rounds_Torneio[] @relation("vencedor") 
+}
