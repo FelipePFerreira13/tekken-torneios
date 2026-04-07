@@ -75,6 +75,12 @@ const participanteDTO = z.object({
   nome: z.string().min(2).max(200),
 });
 
+const personagensDTO = z.array(
+  z.object({
+    nome: z.string().min(2).max(40)
+  })
+);
+
 
 const gerarBracketDTO = z.object({
   participantes: z.array(
@@ -239,8 +245,7 @@ app.get('/personagens', async (req, res) => {
 
 
 app.post('/personagens-multiplos',
-  withErrorHandler(
-    withValidation(participanteDTO)(async (req, res) => {
+  withErrorHandler(async (req, res) => {
 
       const personagens = [
         { nome: 'Alisa Bosconovitch' },
@@ -287,11 +292,11 @@ app.post('/personagens-multiplos',
 
       const result = await prisma.personagens.createMany({
         data: personagens,
-        skipDuplicates: true // opcional
+        skipDuplicates: true
       });
 
       res.status(201).json(result);
-    })
+    }
   )
 );
 
