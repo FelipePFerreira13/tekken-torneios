@@ -232,17 +232,80 @@ app.post('/participantes',
   )
 );
 
-app.post('/personagens',
+app.get('/personagens', async (req, res) => {
+    const personagens = await prisma.personagens.findMany();
+    res.status(200).json(personagens);
+})
+
+
+app.post('/personagens-multiplos',
   withErrorHandler(
     withValidation(participanteDTO)(async (req, res) => {
-      const personagem = await prisma.personagens.create({
-        data: req.body
+
+      const personagens = [
+        { nome: 'Alisa Bosconovitch' },
+        { nome: 'Anna Williams' },
+        { nome: 'Armor King' },
+        { nome: 'Asuka Kazama' },
+        { nome: 'Azucena Milagros' },
+        { nome: 'Bryan Fury' },
+        { nome: 'Claudio Serafino' },
+        { nome: 'Clive Rosfield' },
+        { nome: 'Devil Jin' },
+        { nome: 'Eddy Gordo' },
+        { nome: 'Fahkumram' },
+        { nome: 'Feng Wei' },
+        { nome: 'Heihachi Mishima' },
+        { nome: 'Hwoarang' },
+        { nome: 'JACK-8' },
+        { nome: 'Jin Kazama' },
+        { nome: 'Jun Kazama' },
+        { nome: 'Kazuya Mishima' },
+        { nome: 'King' },
+        { nome: 'Kuma' },
+        { nome: 'Lars Alexandersson' },
+        { nome: 'Lee Chaolan' },
+        { nome: 'Leo Kliesen' },
+        { nome: 'Leroy Smith' },
+        { nome: 'Lidia Sobieska' },
+        { nome: 'Lili De Rochefort' },
+        { nome: 'Ling Xiaoyu' },
+        { nome: 'Marshall Law' },
+        { nome: 'Miary Zo' },
+        { nome: 'Nina Williams' },
+        { nome: 'Panda' },
+        { nome: 'Paul Phoenix' },
+        { nome: 'Raven' },
+        { nome: 'Reina' },
+        { nome: 'Sergei Dragunov' },
+        { nome: 'Shaheen' },
+        { nome: 'Steve Fox' },
+        { nome: 'Victor Chevalier' },
+        { nome: 'Yoshimitsu' },
+        { nome: 'Zafina' }
+      ];
+
+      const result = await prisma.personagens.createMany({
+        data: personagens,
+        skipDuplicates: true // opcional
       });
 
-      res.status(201).json(personagem);
+      res.status(201).json(result);
     })
   )
 );
+
+// app.post('/personagens',
+//   withErrorHandler(
+//     withValidation(participanteDTO)(async (req, res) => {
+//       const personagem = await prisma.personagens.create({
+//         data: req.body
+//       });
+// 
+//       res.status(201).json(personagem);
+//     })
+//   )
+// );
 
 const atualizarVencedorDTO = z.object({
   vencedor_id: z.number().int().positive(),
