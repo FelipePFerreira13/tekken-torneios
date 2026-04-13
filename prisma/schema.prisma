@@ -27,7 +27,7 @@ model Personagens{
   nome String
   personagem1 Rounds_Torneio[] @relation(name: "personagem1")
   personagem2 Rounds_Torneio[] @relation(name: "personagem2")
-
+  @@unique([nome])
 
 
 }

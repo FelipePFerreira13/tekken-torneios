@@ -106,6 +106,7 @@ Observacao:
 
 - Neste endpoint o vencedor nao deve ser enviado.
 - Os confrontos sao criados com vencedor nulo.
+- O id do torneio que está lançando/editando precisa estar no post, substituindo o :id. 
 
 ### Partidas por torneio
 
@@ -134,6 +135,11 @@ Resposta exemplo:
 ]
 ```
 
+Observacao:
+
+- O id do round que está lançando/editando precisa estar no post, substituindo o :id. 
+
+
 ### Atualizacao de vencedor
 
 - PATCH /rounds/:id/vencedor
@@ -149,6 +155,10 @@ Body:
 Regra:
 
 - O vencedor deve ser um dos dois participantes do round.
+
+Observacao:
+
+- O id do round que está lançando/editando precisa estar no post, substituindo o :id. 
 
 ## Sequencia recomendada para frontend
 
